@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Puppy treat division</title>
+<meta name="claude:search" content="A game for learning what division means. The player shares treats fairly between puppies, packs treats into bags, builds rows to find division facts up to 144 divided by 12, and finds leftovers, also called remainders. Each answer is tied back to multiplication. Sunny yellow page with cartoon puppies and bone treats. Also known as beginning division, equal groups or division with remainders practice.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#ffcb3d;--ink:#3a2115;--blue:#1f4fbf;--red:#d63d2e;--card:#fffdf6}
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:light;margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 18px/1.35 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip;text-align:center}
+main{max-width:640px;margin:auto;padding:12px 16px 28px}
+button{font:600 17px/1.2 Fredoka,"Trebuchet MS",sans-serif;min-height:46px;border:0;border-radius:12px;padding:6px 14px;cursor:pointer;color:var(--ink);background:var(--card);touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 10px;font-weight:700}
+#lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#lv button{padding:4px 2px;font-size:16px}
+#lv button[aria-pressed=true]{background:var(--blue);color:#fff}
+#story{margin:10px 0 8px;min-height:49px;display:grid;place-items:center}
+#stage{border:4px solid var(--ink);border-radius:20px;overflow:hidden;background:#a9dcf5;width:min(100%,62vh);min-width:min(100%,300px);margin:auto}
+#stage svg{display:block;width:100%}
+[data-p]{cursor:pointer}
+.new{animation:pop .3s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-14px)}}
+#act{background:var(--blue);color:#fff;margin-top:10px}
+#act:disabled{opacity:.45;cursor:default}
+</style>
+<h1>Puppy treat division</h1>
+<div id="lv"></div>
+<div id="play">
+<div id="story"></div>
+<div id="stage"><svg id="scene" viewBox="0 0 400 250" role="img"></svg></div>
+<button id="act"></button>
+<style>
+#sum{font-size:clamp(30px,8.5vw,44px);line-height:1.2;font-weight:700;margin-top:8px;white-space:nowrap}
+#sum button{font:inherit;min-width:1.7em;min-height:46px;height:1.2em;padding:0 6px;border:4px solid transparent;vertical-align:bottom}
+#sum button.on{border-color:var(--blue)}#sum button.ok{background:#3f9b46;color:#fff}
+#sum small{font-size:.5em;font-weight:600}
+#msg{min-height:49px;margin:6px 0;display:grid;place-items:center}
+#pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#pad button{font-size:24px;min-height:52px;padding:2px;box-shadow:0 4px 0 #3a211540}
+#pad button:active{transform:translateY(3px);box-shadow:none}
+#pad #del{font-size:16px}#pad #go{font-size:16px;background:var(--red);color:#fff}
+#next{background:var(--red);color:#fff;width:100%;min-height:60px;font-size:22px}
+#prog{margin:12px 0 0;font-size:16px}
+#end{background:var(--card);border-radius:20px;padding:24px 18px;margin-top:14px}
+#end svg{width:min(100%,300px)}
+#end h2{font-size:30px;line-height:1.1;margin:6px 0}#end p{margin:0 0 16px}
+#end button{margin:4px;min-height:54px}#more{background:var(--red);color:#fff}#again{background:#ffe39a}
+#sound{margin-top:12px;background:#ffe39a}
+</style>
+<div id="sum"></div>
+<div id="msg" aria-live="polite"></div>
+<div id="pad"></div>
+<button id="next" hidden>Next</button>
+<p id="prog"></p>
+</div>
+<section id="end" hidden><svg viewBox="0 0 200 72" id="pals" aria-hidden="true"></svg><h2 id="et"></h2><p id="recap"></p><button id="more"></button><button id="again">Play again</button></section>
+<button id="sound"></button>
+</main>
+<script>{
+const $=i=>document.getElementById(i),KEY='puppy-division',LEN=6,NAMES=['Share','Bags','Facts','Leftovers'];
+const DONE=['You know how to share fairly. That’s division!','You can split a pile into equal groups. That’s division too!','You used multiplying to divide. Smart trick!','You can handle leftovers. Those are called remainders.'];
+const GIFT=['collars','name tags','party hats','crowns'];
+let save={done:[],sound:true};try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+// T treats, D puppies / bag size / row size, q answer, r left over; put = treats per puppy, or treats in each bag or row
+let g={lv:0,deck:[],i:0,first:0,put:[],typed:['',''],at:0,tries:0,won:false},ac;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),sum=a=>a.reduce((x,y)=>x+y,0),s=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function deal(lv){
+  const out=[],lim=[[[2,4],[2,4],[2,6],[2,6]],[[2,4],[2,5],[2,6],[2,8]],[[2,6],[2,9],[3,12],[3,12]],[[2,4],[2,4],[3,6],[2,8]]][lv];
+  while(out.length<LEN){
+    const k=out.length<2?0:2,D=rnd(...lim[k]),q=rnd(...lim[k+1]),r=lv===3?rnd(1,D-1):0;
+    if(!out.some(o=>o.D===D&&o.q===q))out.push({T:D*q+r,D,q,r});
+  }
+  return out;
+}
+const tone=(fs,t0='sine')=>{if(!save.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();fs.forEach((f,k)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+.02+k*.1;o.type=t0;o.frequency.value=f;v.gain.setValueAtTime(.18,t);v.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.25)})}catch(e){}};
+const bone=(x,y,c='')=>`<g transform="translate(${x} ${y})"><g class="${c}" fill="#fff6dc" stroke="#9a5b2c" stroke-width="1.3"><path d="M-4-2.4A3 3 0 1 0-7.5 0A3 3 0 1 0-4 2.4H4A3 3 0 1 0 7.5 0A3 3 0 1 0 4-2.4Z"/></g></g>`;
+const FUR=[['#c98445','#8a4f22'],['#fff3dd','#b8763d'],['#6b6f7d','#3f424d'],['#f0b765','#d08a35'],['#8a5a3a','#54331f'],['#ffffff','#2f2a2a']];
+function pup(k,x,y,happy){
+  const[f,e]=FUR[k%6],n=save.done.length,d='#3a2115';
+  return`<g transform="translate(${x} ${y})">
+  ${n>0?`<path d="M-15 21Q0 32 15 21" stroke="#d63d2e" stroke-width="6" fill="none"/>`:''}${n>1?'<circle cy="30" r="5" fill="#ffcb3d" stroke="#9a5b2c"/>':''}
+  <ellipse rx="22" ry="22" fill="${f}" stroke="${d}" stroke-width="1.5"/>
+  ${k%2?`<ellipse cx="9" cy="-5" rx="9" ry="10" fill="${e}" opacity=".85"/>`:''}
+  <path d="M-15-17Q-34-18-29 10Q-19 12-15-17ZM15-17Q34-18 29 10Q19 12 15-17Z" fill="${e}" stroke="${d}" stroke-width="1.5"/>
+  <ellipse cy="9" rx="12" ry="9" fill="#fffaf0"/>${happy?'<path d="M-4 13V18Q0 24 4 18V13Z" fill="#ff7f8f"/>':''}
+  <path d="M0 6V11M-7 10Q-4 15 0 11Q4 15 7 10" stroke="${d}" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cy="4" rx="4.5" ry="3.2" fill="${d}"/>
+  ${happy?`<path d="M-13-4Q-9-10-5-4M5-4Q9-10 13-4" stroke="${k%2?'#fff':d}" stroke-width="2.4" fill="none" stroke-linecap="round"/>${k%2?`<path d="M-13-4Q-9-10-5-4" stroke="${d}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:''}`:`<circle cx="-9" cy="-5" r="4.4" fill="#fff"/><circle cx="9" cy="-5" r="4.4" fill="#fff"/><circle cx="-8" cy="-5" r="2.8" fill="${d}"/><circle cx="8" cy="-5" r="2.8" fill="${d}"/>`}
+  ${n>3?'<path d="M-13-18L-16-35L-6-27L0-38L6-27L16-35L13-18Z" fill="#ffcb3d" stroke="#9a5b2c" stroke-width="1.5"/>':n>2?'<path d="M-10-19L0-40L10-19Z" fill="#1f4fbf"/><circle cy="-40" r="4" fill="#d63d2e"/>':''}</g>`;
+}
+const cur=()=>g.deck[g.i],left=()=>cur().T-sum(g.put),pups=()=>g.lv===0||g.lv===3;
+const finished=()=>pups()?left()<cur().D&&g.put.every(x=>x===g.put[0]):left()===0;
+function scene(fresh=()=>false){
+  const p=cur(),n=left();let h='';
+  if(g.lv===2){
+    h='<rect width="400" height="250" fill="#a9dcf5"/><rect x="8" y="8" width="384" height="234" rx="14" fill="#c98445"/>';
+    const w=22,x0=(330-p.D*w)/2+20;
+    g.put.forEach((c,k)=>{const y=27+k*18;h+=`<rect x="${x0-14}" y="${y-8}" width="${p.D*w+6}" height="16" rx="8" fill="#fff" opacity=".25"/>`;for(let j=0;j<c;j++)h+=bone(x0+j*w,y,fresh(k)?'new':'');h+=`<text x="368" y="${y+5}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${(k+1)*p.D}</text>`});
+    if(!g.put.length)h+=`<text x="200" y="120" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">Add rows of ${p.D}</text><text x="200" y="148" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">until you reach ${p.T}</text>`;
+  }else{
+    h=`<rect width="400" height="250" fill="#a9dcf5"/><rect y="128" width="400" height="122" fill="#6cbf5f"/><rect x="8" y="6" width="384" height="62" rx="12" fill="#c98445"/>`;
+    const per=Math.min(18,Math.max(8,Math.ceil(p.T/2))),x0=200-(per-1)*10.5;
+    for(let k=0;k<n;k++)h+=bone(x0+(k%per)*21,p.T>36?19+(k/per|0)*18:26+(k/per|0)*22);
+    if(!n)h+='<text x="200" y="43" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">All gone!</text>';
+    if(pups()){
+      const w=Math.min(400/p.D,84),x1=200-(p.D-1)*w/2;
+      for(let k=0;k<p.D;k++){const x=x1+k*w;h+=`<g data-p="${k}"><rect x="${x-w/2}" y="72" width="${w}" height="178" fill="#fff" opacity="0"/>${pup(k,x,121,g.won)}<rect x="${x-29}" y="158" width="58" height="84" rx="10" fill="#1f4fbf"/>`;
+        for(let j=0;j<g.put[k];j++)h+=bone(x-13+(j%2)*26,167+(j/2|0)*13.5,fresh(k)&&j===g.put[k]-1?'new':'');h+='</g>'}
+    }else g.put.forEach((c,k)=>{const x=56+(k%4)*96,y=112+(k/4|0)*84;
+      h+=`<g class="${fresh(k)?'new':''}"><path d="M${x-36} ${y-26}L${x-30} ${y-32}L${x-24} ${y-26}L${x-18} ${y-32}L${x-12} ${y-26}L${x-6} ${y-32}L${x} ${y-26}L${x+6} ${y-32}L${x+12} ${y-26}L${x+18} ${y-32}L${x+24} ${y-26}L${x+30} ${y-32}L${x+36} ${y-26}V${y+36}H${x-36}Z" fill="#d63d2e" stroke="#3a2115" stroke-width="1.5"/>`;
+      for(let j=0;j<c;j++)h+=bone(x-14+(j%2)*28,y-12+(j/2|0)*17);h+='</g>'});
+  }
+  $('scene').innerHTML=h;
+  $('scene').setAttribute('aria-label',pups()?`${s(n,'treat')} in the tray. ${p.D} puppies with ${g.put.join(', ')} treats.`:g.lv===1?`${s(n,'treat')} in the tray. ${s(g.put.length,'bag')} packed.`:`${s(g.put.length,'row')} of ${p.D}`);
+  $('act').disabled=g.won||finished();
+}
+const say=t=>$('msg').textContent=t;
+function line(){
+  const p=cur(),box=k=>`<button id="b${k}" data-b="${k}" class="${g.won?'ok':g.at===k?'on':''}" aria-label="${k?'Left over':'Answer'} ${g.typed[k]||'empty'}">${g.typed[k]||'&nbsp;'}</button>`;
+  $('sum').innerHTML=`${p.T} ÷ ${p.D} = ${box(0)}`+(g.lv===3?` <small>left over</small> ${box(1)}`:'');
+}
+function draw(){
+  const p=cur();
+  $('lv').innerHTML=NAMES.map((n,k)=>`<button id="lv${k}" data-l="${k}" aria-pressed="${k===g.lv}">${n}${save.done.includes(k)?' ✓':''}</button>`).join('');
+  $('sound').textContent=save.sound?'Sound on':'Sound off';
+  $('story').textContent=[`Share ${p.T} treats with ${p.D} puppies. How many does each puppy get?`,`Pack ${p.T} treats with ${p.D} in every bag. How many bags do you fill?`,`How many ${p.D}s make ${p.T}? Think: ${p.D} × ? = ${p.T}`,`Share ${p.T} treats with ${p.D} puppies. How many each, and how many are left over?`][g.lv];
+  $('act').textContent=[`Give one to each puppy`,`Pack a bag of ${p.D}`,`Add a row of ${p.D}`,`Give one to each puppy`][g.lv];
+  $('prog').textContent=`Question ${g.i+1} of ${LEN}`;
+  $('play').hidden=false;$('end').hidden=true;$('pad').hidden=g.won;$('next').hidden=!g.won;
+  scene();line();if(g.won)because();else say('');
+}
+function ask(){const p=cur();Object.assign(g,{put:pups()?Array(p.D).fill(0):[],typed:['',''],at:0,tries:0,won:false});draw()}
+function start(lv){g={...g,lv,deck:deal(lv),i:0,first:0};ask()}
+function told(){
+  if(!finished())return say('');
+  const n=left();
+  say(['All shared! Count one puppy’s treats.','All packed! Count the bags.',`You reached ${cur().T}! Count the rows.`,`${n===1?'1 treat is':n+' treats are'} left. That’s not enough for every puppy.`][g.lv]);
+}
+function give(k){
+  if(g.won||!pups())return;
+  if(finished())return told();
+  if(g.put[k]>Math.min(...g.put))return say('Be fair! Give the other puppies one first.');
+  g.put[k]++;scene(j=>j===k);tone([520+k*40]);told();
+}
+$('act').onclick=()=>{
+  if(g.won||finished())return;
+  if(pups()){const m=Math.min(...g.put),f=g.put.map(x=>x===m);g.put=g.put.map(x=>x===m?x+1:x);scene(k=>f[k])}
+  else{g.put.push(cur().D);scene(k=>k===g.put.length-1)}
+  tone([520,620]);told();
+};
+$('scene').onclick=e=>{const t=e.target.closest('[data-p]');if(t)give(+t.dataset.p)};
+function because(){
+  const{T,D,q,r}=cur();
+  say(r?`Yes! ${D} × ${q} = ${D*q}, and ${r} more makes ${T}.`:`Yes! ${T} ÷ ${D} = ${q} because ${D} × ${q} = ${T}.`);
+}
+function check(){
+  const p=cur(),two=g.lv===3;
+  if(!g.typed[0]){g.at=0;return line()}
+  if(two&&!g.typed[1]){g.at=1;line();return say('Now type how many are left over.')}
+  const okq=+g.typed[0]===p.q,okr=!two||+g.typed[1]===p.r;
+  if(okq&&okr){
+    if(!g.tries)g.first++;
+    // Show the finished picture, even if she answered in her head
+    g.won=true;g.put=pups()?Array(p.D).fill(p.q):Array(p.q).fill(p.D);tone([523,659,784]);draw();$('next').focus({preventScroll:true});return;
+  }
+  g.tries++;tone([240,200],'triangle');
+  if(okq)g.typed[1]='';else g.typed=['',okr?g.typed[1]:''];
+  g.at=okq?1:0;line();
+  const b=$('act').textContent;
+  if(!finished())say(`Not yet. Tap “${b}” until you can’t anymore.`);
+  else if(g.tries<3)say(okq?'Not yet. Count the treats still in the tray.':['Not yet. Count the treats under one puppy.','Not yet. Count the bags.','Not yet. Count the rows, not the treats.','Not yet. Count the treats under one puppy.'][g.lv]);
+  else say(okq?`There ${p.r===1?'is':'are'} ${p.r} left over. Type ${p.r}.`:`The answer is ${p.q}. Type ${p.q} and see why.`);
+}
+function press(k){
+  if(g.won)return;
+  if(k==='go')return check();
+  g.typed[g.at]=k==='del'?g.typed[g.at].slice(0,-1):(g.typed[g.at]+k).slice(0,2);line();
+}
+function next(){
+  if(++g.i<LEN)return ask();
+  const isNew=!save.done.includes(g.lv);if(isNew)save.done.push(g.lv);keep();
+  $('et').textContent=`${NAMES[g.lv]} finished!`;
+  $('recap').textContent=`${DONE[g.lv]} You got ${g.first} of ${LEN} on the first try.`+(isNew?` The puppies earned ${GIFT[save.done.length-1]}!`:'');
+  $('pals').innerHTML=[0,1,2].map(k=>pup(k,40+k*60,42,true)).join('');
+  const to=[1,2,3,0].slice(g.lv).concat([1,2,3,0]).find(k=>!save.done.includes(k))??(g.lv+1)%4;
+  $('more').textContent=`Try ${NAMES[to]}`;$('more').dataset.l=to;
+  for(let k=0;k<4;k++)$('lv'+k).textContent=NAMES[k]+(save.done.includes(k)?' ✓':'');
+  $('play').hidden=true;$('end').hidden=false;tone([523,659,784,1047]);
+}
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9,0,'del','go'].map(k=>`<button id="${k==='del'||k==='go'?k:'k'+k}" data-k="${k}">${k==='del'?'Erase':k==='go'?'Check':k}</button>`).join('');
+$('pad').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)};
+$('sum').onclick=e=>{const b=e.target.closest('button');if(b&&!g.won){g.at=+b.dataset.b;line()}};
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b)start(+b.dataset.l)};
+$('next').onclick=next;$('again').onclick=()=>start(g.lv);$('more').onclick=()=>start(+$('more').dataset.l);
+$('sound').onclick=()=>{save.sound=!save.sound;keep();$('sound').textContent=save.sound?'Sound on':'Sound off';tone([659])};
+addEventListener('click',e=>{if(e.detail)e.target.closest?.('button')?.blur()});
+addEventListener('keydown',e=>{
+  if($('play').hidden||g.won||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^\d$/.test(e.key))press(e.key);
+  else if(e.key==='Backspace'){e.preventDefault();press('del')}
+  else if(e.key==='Enter'&&!e.target.closest?.('button')){e.preventDefault();press('go')}
+});
+const boot=d=>{if(d?.deck?.length&&d.i<LEN){g={...g,...d};draw()}else start(d?.lv||0)};
+const h=window.claude?.hot;h?.snapshot?.(()=>g);h?.ready?h.ready(boot):boot(h?.data);
+}</script></body></html>

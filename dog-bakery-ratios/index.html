@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Dog bakery ratios</title>
+<meta name="claude:search" content="A sixth grade math game for practicing ratios and rates in a dog bakery. The player simplifies ratios of colored treats, scales recipes with equivalent ratios, finds unit rates on a double number line and compares unit prices and speeds to pick the best deal. Has hint buttons, step-by-step worked examples, hands-on splitting tools and a number pad. Sky blue page with cartoon dogs. Also known as unit rate, ratio table or equivalent ratios practice.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#8ed0f2;--ink:#33201a;--teal:#1c4a8c;--berry:#c8382a;--card:#fffdf7}
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:light;margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 18px/1.35 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip;text-align:center}
+main{max-width:640px;margin:auto;padding:12px 16px 28px}
+button{font:600 17px/1.2 Fredoka,"Trebuchet MS",sans-serif;min-height:46px;border:0;border-radius:12px;padding:6px 14px;cursor:pointer;color:var(--ink);background:var(--card);touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 10px;font-weight:700}
+#lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#lv button{padding:4px 2px;font-size:16px}
+#lv button[aria-pressed=true]{background:var(--teal);color:#fff}
+#story{margin:8px 0;min-height:73px;font-size:17px;display:grid;place-items:center}
+#stage{border:4px solid var(--ink);border-radius:20px;overflow:hidden;background:#fff0d6;width:min(100%,62vh);min-width:min(100%,300px);margin:auto}
+#stage svg{display:block;width:100%}
+#help{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#help button,#demo button{background:#ffd84d}
+#demo{display:grid;grid-template-columns:1fr 2fr;gap:8px}#demo button{min-height:56px;font-size:19px}#demo #dn{background:var(--berry);color:#fff}#mine{grid-column:1/-1}
+#msg.tip{background:var(--card);border-radius:14px;padding:10px 14px;margin:10px 0}
+#tool{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px;font-weight:600}
+#tool button{background:var(--teal);color:#fff;font-size:26px;width:52px;padding:0}
+#tool span{min-width:150px}
+</style>
+<h1>Dog bakery ratios</h1>
+<div id="lv"></div>
+<div id="play">
+<div id="story"></div>
+<div id="stage"><svg id="scene" viewBox="0 0 400 210" role="img"></svg></div>
+<div id="help"><button id="hint">Hint</button><button id="how">Show me how</button></div>
+<div id="tool"><button id="less" aria-label="Fewer">−</button><span id="tl"></span><button id="plus" aria-label="More">+</button></div>
+<style>
+#sum{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin-top:8px;font-size:32px;font-weight:700}
+#sum label{display:grid;font-size:15px;font-weight:600;gap:2px;justify-items:center}
+#sum button{font-size:30px;font-weight:700;min-width:96px;height:50px;padding:0 8px;border:4px solid transparent}
+#sum button.on{border-color:var(--teal)}#sum button.ok{background:var(--teal);color:#fff}
+#msg{min-height:49px;margin:6px 0;display:grid;place-items:center}
+#pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#pad button{font-size:24px;min-height:50px;padding:2px;box-shadow:0 4px 0 #33201a30}
+#pad button:active{transform:translateY(3px);box-shadow:none}
+#pad #del{font-size:16px}#pad #go{grid-column:1/-1;font-size:20px;background:var(--berry);color:#fff}
+#pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}#pick button{min-height:60px;font-size:20px;background:var(--berry);color:#fff}
+#next{background:var(--berry);color:#fff;width:100%;min-height:60px;font-size:22px}
+#prog{margin:12px 0 0;font-size:16px}
+#end{background:var(--card);border-radius:20px;padding:20px 18px;margin-top:14px}
+#end svg{width:150px}
+#end h2{font-size:30px;line-height:1.1;margin:6px 0}#end p{margin:0 0 16px}
+#end button{margin:4px;min-height:54px}#more{background:var(--berry);color:#fff}#again,#sound{background:#d6eefb}
+#sound{margin-top:12px}
+</style>
+<div id="sum"></div>
+<div id="msg" aria-live="polite"></div>
+<div id="pad"></div>
+<div id="demo" hidden><button id="db">Back</button><button id="dn">Next step</button><button id="mine">Skip to my turn</button></div>
+<div id="pick" hidden><button id="pa">Shop A</button><button id="pb">Shop B</button></div>
+<button id="next" hidden>Next</button>
+<p id="prog"></p>
+</div>
+<section id="end" hidden><svg viewBox="0 0 120 130" id="mascot" aria-hidden="true"></svg><h2 id="et"></h2><p id="recap"></p><button id="more"></button><button id="again">Play again</button></section>
+<button id="sound"></button>
+</main>
+<script>{
+const $=i=>document.getElementById(i),KEY='dog-bakery-ratios',LEN=6,NAMES=['Ratios','Recipes','Rates','Best deal'];
+const DONE=['You can write a ratio in simplest form.','You can scale a recipe up and keep the ratio the same.','You can find a unit rate and use it.','You can compare deals by their unit rates.'];
+const GIFT=['a collar','a name tag','a party hat','a crown'];
+let save={done:[],seen:[],sound:true};try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+let g={lv:0,deck:[],i:0,first:0,k:1,typed:['',''],at:0,tries:0,won:false,pick:false,h:0},back=null,at=0,ac;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=a=>a[rnd(0,a.length-1)],gcd=(a,b)=>b?gcd(b,a%b):a;
+const num=x=>String(+x.toFixed(2)),usd=x=>'$'+(Number.isInteger(+x.toFixed(2))?num(x):x.toFixed(2));
+const MIX=[['pb','scoops of peanut butter','cups of oats'],['pumpkin','cups of pumpkin','cups of flour'],['apple','cups of apple','cups of oats'],['egg','spoons of honey','cups of flour']];
+// Rate stories: v = value for one unit, u = number of units
+const RATE=[
+{m:1,v:[1.5,2,2.5,3,4,5],one:'toy',many:'toys',top:'Cost',say:(T,u)=>`${u} dog toys cost ${T}.`,ask:'How much does 1 toy cost?',use:n=>`At that rate, how much do ${n} toys cost?`,lab:'Cost in dollars'},
+{v:[8,9,11,12,14,15],one:'hour',many:'hours',top:'Miles',say:(T,u)=>`A sled dog team goes ${T} miles in ${u} hours.`,ask:'How many miles does the team go in 1 hour?',use:n=>`At that rate, how far does the team go in ${n} hours?`,lab:'Miles'},
+{v:[3,4,6,7,12],one:'minute',many:'minutes',top:'Treats',say:(T,u)=>`The bakery makes ${T} treats in ${u} minutes.`,ask:'How many treats does it make in 1 minute?',use:n=>`At that rate, how many treats in ${n} minutes?`,lab:'Treats'},
+{m:1,v:[.5,.75,1.25,2,6],one:'ounce',many:'ounces',top:'Cost',say:(T,u)=>`${u} ounces of treats cost ${T}.`,ask:'How much does 1 ounce cost?',use:n=>`At that rate, how much do ${n} ounces cost?`,lab:'Cost in dollars'}];
+const DEAL=[
+{m:1,v:[1.5,2,2.5,3,3.5,4],one:'toy',many:'toys',q:'Which shop charges less for each toy?',good:'less',end:'charges less for each toy'},
+{m:1,v:[.5,.75,1,1.25,1.5],one:'ounce',many:'ounces',q:'Which shop’s treats cost less for each ounce?',good:'less',end:'costs less for each ounce'},
+{v:[8,9,10,12,13,15],one:'hour',many:'hours',unit:'miles',who:'Team',q:'Which sled dog team is faster?',good:'more',end:'is faster'},
+{v:[3,4,5,6,8],one:'minute',many:'minutes',unit:'treats',who:'Bakery',q:'Which bakery makes treats faster?',good:'more',end:'is faster'}];
+const val=(c,x)=>c.m?usd(x):num(x);
+function deal(lv){
+  const out=[],seen=new Set(),off=rnd(0,3);
+  while(out.length<LEN){
+    const n=out.length;let p;
+    if(lv===0){const a=rnd(1,n<2?3:6),b=rnd(1,n<2?4:6);if(a===b||gcd(a,b)>1)continue;p={a,b,f:rnd(2,n<2?3:5),all:n>3};if((a+b)*p.f>40)continue}
+    else if(lv===1){const a=rnd(2,n<2?4:7),b=rnd(2,n<2?5:9);if(gcd(a,b)>1)continue;p={a,b,f:rnd(3,n<2?5:9),w:rnd(0,3),flip:Math.random()<.5}}
+    else if(lv===2){const c=(n+off)%4,u=rnd(2,n<2?5:8);p={c,u,r:one(RATE[c].v),n:n<3?0:rnd(2,9)};if(p.n===u)continue}
+    else{const c=(n+off)%4,r=one(DEAL[c].v),s=one(DEAL[c].v),u=rnd(2,6),w=rnd(2,8);if(r===s||u===w)continue;p={c,r,s,u,w}}
+    const key=lv===0||lv===1?`${p.a}:${p.b}`:JSON.stringify(p);if(seen.has(key))continue;seen.add(key);out.push(p);
+  }
+  return out;
+}
+const FUR=[['#c98445','#8a4f22'],['#fff3dd','#b8763d'],['#6b6f7d','#3f424d'],['#f0b765','#d08a35'],['#8a5a3a','#54331f'],['#ffffff','#2f2a2a']];
+function pup(k,x,y,z=1,n=0,happy=g.won){
+  const[f,e]=FUR[k%6],d='#3a2115';
+  return`<g transform="translate(${x} ${y}) scale(${z})">
+  ${n>0?`<path d="M-15 21Q0 32 15 21" stroke="#d63d2e" stroke-width="6" fill="none"/>`:''}${n>1?'<circle cy="30" r="5" fill="#ffcb3d" stroke="#9a5b2c"/>':''}
+  <ellipse rx="22" ry="22" fill="${f}" stroke="${d}" stroke-width="1.5"/>
+  ${k%2?`<ellipse cx="9" cy="-5" rx="9" ry="10" fill="${e}" opacity=".85"/>`:''}
+  <path d="M-15-17Q-34-18-29 10Q-19 12-15-17ZM15-17Q34-18 29 10Q19 12 15-17Z" fill="${e}" stroke="${d}" stroke-width="1.5"/>
+  <ellipse cy="9" rx="12" ry="9" fill="#fffaf0"/>${happy?'<path d="M-4 13V18Q0 24 4 18V13Z" fill="#ff7f8f"/>':''}
+  <path d="M0 6V11M-7 10Q-4 15 0 11Q4 15 7 10" stroke="${d}" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cy="4" rx="4.5" ry="3.2" fill="${d}"/>
+  ${happy?`<path d="M-13-4Q-9-10-5-4M5-4Q9-10 13-4" stroke="${k%2?'#fff':d}" stroke-width="2.4" fill="none" stroke-linecap="round"/>${k%2?`<path d="M-13-4Q-9-10-5-4" stroke="${d}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:''}`:`<circle cx="-9" cy="-5" r="4.4" fill="#fff"/><circle cx="9" cy="-5" r="4.4" fill="#fff"/><circle cx="-8" cy="-5" r="2.8" fill="${d}"/><circle cx="8" cy="-5" r="2.8" fill="${d}"/>`}
+  ${n>3?'<path d="M-13-18L-16-35L-6-27L0-38L6-27L16-35L13-18Z" fill="#ffcb3d" stroke="#9a5b2c" stroke-width="1.5"/>':n>2?'<path d="M-10-19L0-40L10-19Z" fill="#1f4fbf"/><circle cy="-40" r="4" fill="#d63d2e"/>':''}</g>`;
+}
+const cur=()=>g.deck[g.i];
+const right=()=>{const p=cur();return g.lv===0?[p.a,p.all?p.a+p.b:p.b]:g.lv===1?[p.flip?p.a*p.f:p.b*p.f]:g.lv===2?[p.n?p.r*p.n:p.r]:[p.r,p.s]};
+const labels=()=>{const p=cur();return g.lv===0?['Cheese',p.all?'All bites':'Berry']:g.lv===1?[cap(MIX[p.w][p.flip?1:2])]:g.lv===2?[RATE[p.c].lab]:['A','B'].map(x=>`${x}: ${DEAL[p.c].m?'$':DEAL[p.c].unit} per ${DEAL[p.c].one}`)};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const tone=(fs,t0='sine')=>{if(!save.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();fs.forEach((f,k)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+.02+k*.1;o.type=t0;o.frequency.value=f;v.gain.setValueAtTime(.18,t);v.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.25)})}catch(e){}};
+const txt=(x,y,s,z=18,o='')=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="700" fill="#33201a" text-anchor="middle" ${o}>${s}</text>`;
+const bite=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="8.2" fill="${c?'#c8382a':'#ff9d14'}" stroke="#33201a" stroke-width="1.3"/><circle cx="${x-2.6}" cy="${y-2.8}" r="2.2" fill="#fff" opacity=".8"/>`;
+const cookie=(x,y,f)=>`<path transform="translate(${x} ${y}) scale(1.75)" d="M-4-2.4A3 3 0 1 0-7.5 0A3 3 0 1 0-4 2.4H4A3 3 0 1 0 7.5 0A3 3 0 1 0 4-2.4Z" fill="${f}" stroke="#33201a" stroke-width="1.2"/>`;
+function scene(){
+  const p=cur(),k=g.k;let h='<rect width="400" height="210" fill="#fff0d6"/><rect y="186" width="400" height="24" fill="#c98a5a"/>',lab='';
+  if(g.lv===0){
+    const W=400/k,w=Math.min(W-10,200),a=p.a*p.f/k,b=p.b*p.f/k,per=Math.max(1,Math.floor((w*.88-8)/19));
+    for(let c=0;c<k;c++){const x=W*(c+.5);h+=pup(c,x,40,1.15)+`<rect x="${x-w/2}" y="72" width="${w}" height="130" rx="12" fill="#fffdf7" stroke="#33201a" stroke-width="2.5"/>`;let y=189;
+      for(const[n,t]of[[b,1],[a,0]])for(let j=0;j<n;j+=per){const m=Math.min(per,n-j);for(let q=0;q<m;q++)h+=bite(x+(q-(m-1)/2)*19,y,t);y-=19}}
+    lab=`${k} dog${k>1?'s':''}, each with ${a} cheese bites and ${b} berry bites`;
+  }else if(g.lv===1){
+    const M=MIX[p.w];
+    for(let c=0;c<k;c++)h+=cookie(200+(c-(k-1)/2)*36,38,['#c98445','#f0953a','#e8b07a','#f2c14e'][p.w]);
+    h+='<rect x="14" y="72" width="372" height="128" rx="12" fill="#fffafb" stroke="#33201a" stroke-width="2.5"/><path d="M14 106H386M14 153H386M224 72V200M302 72V200" stroke="#33201a" stroke-width="2"/>'+txt(263,95,'1 batch',15)+txt(344,95,k===1?'':k+' batches',15);
+    [[M[1],p.a,136],[M[2],p.b,183]].forEach(([n,v,y])=>h+=txt(119,y-1,cap(n),n.length>20?15:16)+txt(263,y+2,v,24)+txt(344,y+2,k===1?'?':v*k,24));
+    lab=`Ratio table: ${p.a} ${M[1]} and ${p.b} ${M[2]} for 1 batch, ${p.a*k} and ${p.b*k} for ${k}`;
+  }else if(g.lv===2){
+    const c=RATE[p.c],T=p.r*p.u,X=n=>50+300*n/k;
+    h+=`<rect x="50" y="62" width="${300/k}" height="72" fill="#ff9d14" opacity=".45"/><path d="M42 62H362M42 134H362" stroke="#33201a" stroke-width="4" stroke-linecap="round"/>`;
+    for(let n=0;n<=k;n++)h+=`<path d="M${X(n)} 53V71M${X(n)} 125V143" stroke="#33201a" stroke-width="3"/>`;
+    h+=pup(p.c,50+150/k,98,Math.min(.95,6.2/k));h+=txt(50,46,c.m?'$0':'0',18)+txt(50,162,'0',18)+txt(350,46,val(c,T),20)+txt(350,162,p.u,20)+txt(200,24,c.top,16)+txt(200,180,cap(c.many),16);
+    if(k>1)h+=txt(X(1),46,val(c,T/k),20)+txt(X(1),162,p.u/k,20);
+    lab=`Double number line: ${val(c,T)} for ${p.u} ${c.many}`+(k>1?`, ${val(c,T/k)} for ${p.u/k}`:'');
+  }else{
+    const c=DEAL[p.c],best=winner();
+    [[p.r,p.u,0],[p.s,p.w,1]].forEach(([r,u,j])=>{const x=102+j*196,T=val(c,r*u)+(c.m?'':' '+c.unit);
+      h+=`<rect x="${x-90}" y="34" width="180" height="160" rx="12" fill="${g.won&&best===j?'#ffd84d':'#fffafb'}" stroke="#33201a" stroke-width="2.5"/>`;
+      for(let s=0;s<6;s++)h+=`<path d="M${x-96+s*32} 14H${x-64+s*32}V34A16 14 0 0 1 ${x-96+s*32} 34Z" fill="${s%2?'#fff':j?'#1c4a8c':'#c8382a'}" stroke="#33201a" stroke-width="1.5"/>`;
+      h+=txt(x,72,who()+' '+'AB'[j],19)+txt(x,102,T,28)+txt(x,126,`${c.m?"for":"in"} ${u} ${c.many}`,20)+(g.won||g.pick?txt(x,170,`${val(c,r)} per ${c.one}`,18):pup(j*2+p.c,x,164,.95));lab+=`${who()} ${'AB'[j]}: ${T} ${c.m?"for":"in"} ${u} ${c.many}. `});
+  }
+  $('scene').innerHTML=h;$('scene').setAttribute('aria-label',lab);
+  $('tl').textContent=[k===1?'Share with more dogs':`${k} equal shares`,k===1?'1 batch':`${k} batches`,k===1?'Split the line':`Both ÷ ${k}`,''][g.lv];
+}
+const who=()=>DEAL[cur().c].who||'Shop';
+const winner=()=>{const p=cur();return(p.r<p.s)===(DEAL[p.c].good==='less')?0:1};
+const say=(t,tip=false)=>{$('msg').textContent=t.replace(/ ([×÷=:]) /g,'\u00a0$1\u00a0');$('msg').className=tip?'tip':''};
+function line(){
+  const L=labels(),$m=g.lv===2&&RATE[cur().c].m||g.lv===3&&DEAL[cur().c].m;
+  $('sum').innerHTML=L.map((l,k)=>`<label>${l}<button id="b${k}" data-b="${k}" class="${g.won||g.pick?'ok':g.at===k?'on':''}" aria-label="${l}, ${g.typed[k]||'empty'}">${$m&&(g.won||g.pick)?usd(+g.typed[k]):($m?'$':'')+(g.typed[k]||'&nbsp;')}</button></label>`).join(g.lv===0?'<span>:</span>':'');
+}
+function story(){
+  const p=cur();
+  if(g.lv===0)return`There are ${p.a*p.f} cheese bites and ${p.b*p.f} berry bites. What is the ratio of cheese to ${p.all?'all the bites':'berry'} in simplest form?`;
+  if(g.lv===1){const M=MIX[p.w],have=p.flip?`${p.b*p.f} ${M[2]}`:`${p.a*p.f} ${M[1]}`;return`One batch of dog treats uses ${p.a} ${M[1]} for every ${p.b} ${M[2]}. You have ${have}. How many ${M[p.flip?1:2]} do you need?`}
+  if(g.lv===2){const c=RATE[p.c];return`${c.say(val(c,p.r*p.u),p.u)} ${p.n?c.use(p.n):c.ask}`}
+  return`${DEAL[p.c].q} Find each unit rate first.`;
+}
+function tabs(){$('lv').innerHTML=NAMES.map((n,k)=>`<button id="lv${k}" data-l="${k}" aria-pressed="${k===g.lv}">${n}${save.done.includes(k)?' ✓':''}</button>`).join('');$('sound').textContent=save.sound?'Sound on':'Sound off'}
+function draw(){
+  $('help').hidden=g.won;$('demo').hidden=true;$('hint').textContent='Hint';
+  tabs();$('story').textContent=story();$('prog').textContent=`Question ${g.i+1} of ${LEN}`;
+  $('play').hidden=false;$('end').hidden=true;$('tool').hidden=g.lv===3||g.won;$('pad').hidden=g.won||g.pick;$('pick').hidden=!g.pick||g.won;if(g.lv===3){$('pa').textContent=who()+' A';$('pb').textContent=who()+' B'}$('next').hidden=!g.won;
+  scene();line();say(g.won?because():g.pick?`Both rates are right! ${DEAL[cur().c].q}`:'');
+}
+function ask(){Object.assign(g,{k:1,typed:['',''],at:0,tries:0,won:false,pick:false,h:0});draw()}
+function start(lv){g={...g,lv,deck:deal(lv),i:0,first:0};back=null;ask();if(!save.seen.includes(lv))show()}
+// Worked examples: k sets the picture, t fills the answer boxes, x is what to read
+const DEMO=[
+{p:{a:2,b:3,f:4,all:false},s:[
+ {k:1,x:'A ratio compares two amounts. Count each kind: 8 cheese and 12 berry. Cheese comes first in the question, so write 8 : 12.'},
+ {k:2,x:'Now make the numbers smaller. Share with 2 dogs: 8 ÷ 2 = 4 and 12 ÷ 2 = 6. The ratio 4 : 6 is equal to 8 : 12.'},
+ {k:4,x:'4 and 6 can both be divided by 2 again. That makes 4 dogs, and each gets 2 cheese and 3 berry.'},
+ {k:4,t:['2','3'],x:'Only 1 divides both 2 and 3, so you’re done. The simplest form is 2 : 3.'},
+ {k:4,t:['2','3'],x:'Watch out! If a question says “all the bites,” add first. 8 + 12 = 20, so cheese to all the bites is 8 : 20, which is 2 : 5.'}]},
+{p:{a:2,b:3,f:4,w:0,flip:false},s:[
+ {k:1,x:'One batch uses 2 scoops of peanut butter and 3 cups of oats. You have 8 scoops. How many batches is that?'},
+ {k:2,x:'For 2 batches, multiply both by 2. That’s 4 scoops and 6 cups. We need 8 scoops, so keep going.'},
+ {k:4,x:'2 × 4 = 8, so 8 scoops is 4 batches.'},
+ {k:4,t:['12'],x:'Do the same thing to the oats: 3 × 4 = 12. You need 12 cups of oats. Always multiply both parts by the same number.'}]},
+{p:{c:0,u:4,r:3,n:6},s:[
+ {k:1,x:'The top line shows money and the bottom line shows toys. $12 lines up with 4 toys.'},
+ {k:2,x:'Cut both in half. $12 ÷ 2 = $6 and 4 ÷ 2 = 2, so 2 toys cost $6.'},
+ {k:4,x:'Divide both by 4 to get down to 1 toy. $12 ÷ 4 = $3. The amount for just 1 is called the unit rate.'},
+ {k:4,t:['18'],x:'Now use it. 1 toy costs $3, so 6 toys cost $3 × 6 = $18.'}]},
+{p:{c:0,r:2,u:5,s:3,w:2},s:[
+ {k:1,x:'$6 looks cheaper than $10, but Shop A gives you more toys. To be fair, find the cost of 1 toy at each shop.'},
+ {k:1,t:['2',''],x:'Shop A: 5 toys cost $10. $10 ÷ 5 = $2 for each toy.'},
+ {k:1,t:['2','3'],x:'Shop B: 2 toys cost $6. $6 ÷ 2 = $3 for each toy.'},
+ {k:1,t:['2','3'],w:1,x:'$2 is less than $3, so Shop A is the better deal.'},
+ {k:1,t:['2','3'],w:1,x:'Watch out! When a question asks who is faster, the bigger rate wins, because they do more in the same time.'}]}];
+function show(){if(!back){back=g;at=0;if(!save.seen.includes(g.lv)){save.seen.push(g.lv);keep()}}demo()}
+function demo(){
+  const D=DEMO[back.lv],n=D.s.length,s=D.s[at];
+  g={lv:back.lv,deck:[D.p],i:0,k:s.k,typed:s.t||['',''],at:-1,won:!!s.w||back.lv<3&&!!s.t,pick:false};
+  tabs();$('story').textContent='Example: '+story();$('prog').textContent=`Step ${at+1} of ${n}`;
+  for(const i of['help','tool','pad','pick','next','end'])$(i).hidden=true;
+  $('play').hidden=false;$('demo').hidden=false;$('db').disabled=!at;$('db').style.opacity=at?1:.45;
+  $('dn').textContent=at===n-1?'My turn!':'Next step';$('mine').hidden=at===n-1;
+  scene();line();say(s.x,true);
+}
+function leave(){g=back;back=null;draw()}
+function hints(){
+  const p=cur();
+  if(g.lv===0){
+    const a=p.a*p.f,b=p.b*p.f,t=p.all?a+b:b;let d=2;while(p.f%d)d++;
+    return[p.all?`Add to find all the bites: ${a} + ${b} = ${t}. Start with ${a} : ${t}.`:`Start with ${a} : ${t}. Cheese goes first.`,`What number divides both ${a} and ${t} evenly? Try ${d}.`+(d<p.f?' Then see if you can divide again.':''),`Divide both by ${p.f}. What is ${a} ÷ ${p.f}? What is ${t} ÷ ${p.f}?`];
+  }
+  if(g.lv===1){
+    const M=MIX[p.w],[x,y,X,Y]=p.flip?[p.b,p.a,M[2],M[1]]:[p.a,p.b,M[1],M[2]];
+    return[`One batch has ${x} ${X}. You have ${x*p.f}. Think: ${x} × ? = ${x*p.f}.`,`${x} × ${p.f} = ${x*p.f}, so you’re making ${p.f} batches.`,`Each batch has ${y} ${Y}. For ${p.f} batches, what is ${y} × ${p.f}?`];
+  }
+  if(g.lv===2){
+    const c=RATE[p.c],T=val(c,p.r*p.u);
+    return[`First find the amount for just 1 ${c.one}. ${T} goes with ${p.u} ${c.many}, so divide by ${p.u}.`,`What is ${T} ÷ ${p.u}? Think: ${p.u} × ? = ${T}.`,p.n?`1 ${c.one} goes with ${val(c,p.r)}. Now you want ${p.n} ${c.many}, so what is ${val(c,p.r)} × ${p.n}?`:`Tap + until the bottom line says 1. The number above it is your answer.`];
+  }
+  const c=DEAL[p.c],w=who();
+  if(g.pick)return[c.m?'You want to pay less, so look for the smaller unit rate.':'Faster means more in the same time, so look for the bigger unit rate.'];
+  const A=val(c,p.r*p.u),B=val(c,p.s*p.w);
+  return[`Find the amount for just 1 ${c.one} at each one. Divide the total by the number of ${c.many}.`,`${w} A: what is ${A} ÷ ${p.u}? ${w} B: what is ${B} ÷ ${p.w}?`,`Use multiplying. ${w} A: ${p.u} × ? = ${A}. ${w} B: ${p.w} × ? = ${B}.`];
+}
+$('hint').onclick=()=>{
+  const H=hints(),k=g.h%H.length;g.h=k+1;
+  say((H.length>1?`Hint ${k+1} of ${H.length}: `:'Hint: ')+H[k],true);
+  $('hint').textContent=k+1<H.length?'Next hint':H.length>1?'First hint again':'Hint';
+};
+$('how').onclick=show;$('mine').onclick=leave;$('db').onclick=()=>{if(at){at--;demo()}};
+$('dn').onclick=()=>{if(at===DEMO[back.lv].s.length-1)return leave();at++;demo();tone([520,620])};
+function step(d){
+  if(g.won)return;const p=cur(),n=g.k+d,max=g.lv===0?6:g.lv===1?10:p.u;
+  // Splits that don't come out even are skipped over, with a note
+  let k=n;const ok=x=>g.lv===1||(g.lv===0?p.f%x===0:p.u%x===0);let bad=[];
+  while(k>1&&k<=max&&!ok(k)){bad.push(k);k+=d}
+  if(k<1)return;
+  if(k>max)return say(g.lv===0?'No bigger split comes out even.':g.lv===1?'That’s plenty of batches!':'You’re down to 1. That’s the unit rate!');
+  g.k=k;scene();tone([420+k*40]);
+  const skip=bad.length?`${bad.join(' and ')} won’t split evenly. `:'';
+  if(g.lv===0)say(k===1?'':skip+`Each dog has the same ratio. Can you split more?`);
+  if(g.lv===1){const got=(p.flip?p.b:p.a)*k,want=(p.flip?p.b:p.a)*p.f,w=MIX[p.w][p.flip?2:1];say(got===want?`That’s ${want} ${w}. It matches!`:got<want?`${got} ${w}. Not enough yet.`:`${got} ${w}. Too many!`)}
+  if(g.lv===2){const c=RATE[p.c];say(k===1?'':p.u/k===1?`That’s the rate for 1 ${c.one}.`+(p.n?` Now use it for ${p.n}.`:''):skip+`Keep going until you reach 1 ${c.one}.`)}
+}
+function because(){
+  const p=cur();
+  if(g.lv===0){const b=p.all?p.a+p.b:p.b;return`Yes! Divide both by ${p.f}: ${p.a*p.f} : ${b*p.f} = ${p.a} : ${b}.`}
+  if(g.lv===1){const[x,y]=p.flip?[p.b,p.a]:[p.a,p.b];return`Yes! ${x} × ${p.f} = ${x*p.f}, so ${y} × ${p.f} = ${y*p.f}.`}
+  if(g.lv===2){const c=RATE[p.c],v=x=>val(c,x);return`Yes! ${v(p.r*p.u)} ÷ ${p.u} = ${v(p.r)} for 1 ${c.one}`+(p.n?`, and ${v(p.r)} × ${p.n} = ${v(p.r*p.n)}.`:'.')}
+  const c=DEAL[p.c];return`Yes! ${val(c,Math[c.m?'min':'max'](p.r,p.s))} ${c.m?'is less':'is more'} than ${val(c,Math[c.m?'max':'min'](p.r,p.s))}, so ${who()} ${'AB'[winner()]} ${c.end}.`;
+}
+function win(){if(!g.tries)g.first++;g.won=true;if(g.lv<2)g.k=cur().f;if(g.lv===2)g.k=cur().u;tone([523,659,784]);draw();$('next').focus({preventScroll:true})}
+function check(){
+  const p=cur(),R=right(),t=R.map((_,k)=>g.typed[k]),blank=t.findIndex(x=>!x||x==='.');
+  if(blank>=0){g.at=blank;line();return say(R.length>1?`Fill in ${labels()[blank]}.`:'Type your answer first.')}
+  const good=R.map((r,k)=>Math.abs(r-t[k])<1e-6);
+  if(good.every(Boolean)){if(g.lv===3){g.pick=true;g.h=0;tone([659]);return draw()}return win()}
+  g.tries++;tone([240,200],'triangle');let m;const T=g.tries>2;
+  if(g.lv===0){
+    if(+t[0]*R[1]===+t[1]*R[0]&&+t[0]>0)m='That ratio is equal, but it can get simpler. Keep dividing!';
+    else if(+t[0]===R[1]&&+t[1]===R[0])m='Right numbers, wrong order. Cheese goes first.';
+    else m=T?`Divide both numbers by ${p.f}.`:p.all?'Not yet. Add both colors to count all the bites.':'Not yet. Tap + to share the bites equally.';
+  }else if(g.lv===1)m=T?`You need ${p.f} batches. Multiply both parts by ${p.f}.`:+t[0]-(p.flip?p.a:p.b)===(p.flip?p.b:p.a)*(p.f-1)?'Not yet. Ratios grow by multiplying, not adding.':'Not yet. Tap + to add batches until the amounts match.';
+  else if(g.lv===2){const c=RATE[p.c];m=p.n&&Math.abs(+t[0]-p.r)<1e-6?`That’s the rate for 1 ${c.one}. Now multiply it by ${p.n}.`:T?`Divide ${val(c,p.r*p.u)} by ${p.u}`+(p.n?`, then multiply by ${p.n}.`:'.'):`Not yet. Tap + to split the line until you reach 1 ${c.one}.`}
+  else{const c=DEAL[p.c],k=good[0]?1:0,r=k?p.s:p.r,u=k?p.w:p.u;m=`Look at ${who()} ${'AB'[k]} again. `+(T?`Divide ${val(c,r*u)} by ${u}.`:`What do you get for just 1 ${c.one}?`)}
+  if(g.lv===0)g.typed=['',''];else good.forEach((ok,k)=>{if(!ok)g.typed[k]=''});
+  g.at=Math.max(0,good.indexOf(false));if(g.lv===0)g.at=0;line();say(m);
+}
+function choose(k){
+  if(k===winner())return win();
+  g.tries++;tone([240,200],'triangle');say(DEAL[cur().c].good==='less'?'Look again. The better price is the smaller unit rate.':'Look again. Faster means more in the same amount of time.');
+}
+function press(k){
+  if(g.won||g.pick)return;
+  if(k==='go')return check();
+  let t=g.typed[g.at];
+  if(k==='del')t=t.slice(0,-1);else if(t.length<6&&!(k==='.'&&t.includes('.')))t+=k;
+  g.typed[g.at]=t;line();
+}
+function mascot(){$('mascot').innerHTML=pup(0,60,72,1.7,save.done.length,true)}
+function next(){
+  if(++g.i<LEN)return ask();
+  const isNew=!save.done.includes(g.lv);if(isNew)save.done.push(g.lv);keep();tabs();mascot();
+  $('et').textContent=`${NAMES[g.lv]} finished!`;
+  $('recap').textContent=`${DONE[g.lv]} You got ${g.first} of ${LEN} on the first try.`+(isNew?` Your dog earned ${GIFT[save.done.length-1]}!`:'');
+  const to=[1,2,3].map(d=>(g.lv+d)%4).find(k=>!save.done.includes(k))??(g.lv+1)%4;
+  $('more').textContent=`Try ${NAMES[to]}`;$('more').dataset.l=to;
+  $('play').hidden=true;$('end').hidden=false;tone([523,659,784,1047]);
+}
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9,0,'.','del','go'].map(k=>`<button id="${k==='del'||k==='go'?k:k==='.'?'dot':'k'+k}" data-k="${k}"${k==='.'?' aria-label="Decimal point"':''}>${k==='del'?'Erase':k==='go'?'Check':k}</button>`).join('');
+$('pad').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)};
+$('sum').onclick=e=>{const b=e.target.closest('button');if(b&&!back&&!g.won&&!g.pick){g.at=+b.dataset.b;line()}};
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b)start(+b.dataset.l)};
+$('less').onclick=()=>step(-1);$('plus').onclick=()=>step(1);$('pa').onclick=()=>choose(0);$('pb').onclick=()=>choose(1);
+$('next').onclick=next;$('again').onclick=()=>start(g.lv);$('more').onclick=()=>start(+$('more').dataset.l);
+$('sound').onclick=()=>{save.sound=!save.sound;keep();tabs();tone([659])};
+addEventListener('click',e=>{if(e.detail)e.target.closest?.('button')?.blur()});
+addEventListener('keydown',e=>{
+  if(back||$('play').hidden||g.won||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^[\d.]$/.test(e.key))press(e.key);
+  else if(e.key==='Backspace'){e.preventDefault();press('del')}
+  else if(e.key==='Enter'&&!e.target.closest?.('button')){e.preventDefault();press('go')}
+});
+const boot=d=>{if(d?.deck?.length&&d.i<LEN){g={...g,...d};draw()}else start(d?.lv||0)};
+const h=window.claude?.hot;h?.snapshot?.(()=>back||g);h?.ready?h.ready(boot):boot(h?.data);
+}</script></body></html>

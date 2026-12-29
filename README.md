@@ -1,0 +1,9 @@
+# Learning games
+
+Free math games that run in a web browser, on a phone or a computer.
+
+- **Times table dive** (`times-table-dive/`): multiplication and division facts up to 12 × 12
+- **Puppy treat division** (`puppy-treat-division/`): what division means, division facts and remainders
+- **Dog bakery ratios** (`dog-bakery-ratios/`): ratios, equivalent ratios, unit rates and best deals, with hints
+
+Each game is one HTML file with no build step. Progress is saved only in the player's own browser.
