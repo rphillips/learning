@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape Explorer</title>
+<meta name="description" content="A first grade shapes game: name flat and 3D shapes and count sides, corners, faces, edges and vertices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2f5fd0,#14214a);--card:light-dark(#fff,#1f2d57);--ink:light-dark(#1c2340,#f2f4ff);--soft:light-dark(#eef2ff,#2a3a6c);--fill:light-dark(#ffe58a,#6b5a1c);--line:light-dark(#1c2340,#f2f4ff);--acc:#ff6b35;--ok:#1fae63;--yel:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:18px/1.4 Fredoka,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1100px;margin:0 auto;padding:16px 16px 8px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;color:#fff}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:700;flex:1 1 auto}
+.stars{font-size:24px;font-weight:600;background:rgba(255,255,255,.16);padding:6px 14px;border-radius:99px}
+.stars b{color:var(--yel)}
+.modes{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.modes button,.sound{background:rgba(255,255,255,.16);color:#fff;padding:8px 16px;border-radius:99px;min-height:44px;font-weight:500}
+.modes [data-m][aria-pressed=true]{background:var(--yel);color:#1c2340}
+.sound{margin-left:auto}
+#voice{font:inherit;font-size:16px;min-height:44px;border-radius:99px;border:0;padding:0 12px;background:rgba(255,255,255,.16);color:#fff;max-width:220px}
+#voice option{color:#1c2340}
+</style>
+<header>
+  <h1>Shape Explorer</h1>
+  <div class="stars" aria-live="polite">⭐ <b id="starN">0</b> / <span id="totN">15</span></div>
+  <div class="modes">
+    <button id="m2" data-m="2">Flat shapes</button>
+    <button id="m3" data-m="3">3D shapes</button>
+    <button id="mA" data-m="all">All shapes</button>
+    <button class="sound" id="snd" aria-pressed="true">🔊 Read aloud: on</button>
+    <select id="voice" aria-label="Voice" hidden></select>
+  </div>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:8px 16px 32px}
+.board{background:var(--card);border-radius:28px;box-shadow:0 12px 0 rgba(0,0,0,.18);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--soft);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:320px;position:relative}
+.count{position:absolute;top:14px;left:18px;font-weight:600;opacity:.7}
+#pic{width:100%;max-width:420px;height:auto;max-height:46vh;overflow:visible}
+#pic *{fill:none;stroke:var(--line);stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#pic .f{fill:var(--fill)}
+#pic .d{stroke-dasharray:6 5;stroke-width:1.8;opacity:.75}
+#name{font-size:clamp(28px,5vw,40px);font-weight:700;min-height:1.2em;text-align:center;color:var(--ok)}
+.panel{padding:22px;display:flex;flex-direction:column;gap:16px}
+#prompt{margin:0;font-size:clamp(24px,4vw,32px);font-weight:600;line-height:1.15;display:flex;gap:10px;align-items:center}
+.say{background:var(--soft);border-radius:50%;width:48px;height:48px;flex:none;font-size:22px}
+#bank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chip{background:var(--soft);border:3px solid transparent;border-radius:18px;padding:12px 8px;min-height:60px;font-size:21px;font-weight:600;transition:transform .1s}
+.chip:active{transform:scale(.96)}
+.chip.ok{background:var(--ok);color:#fff}
+.chip.no{border-color:var(--acc);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+#blanks{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:600}
+.box{width:86px;height:68px;border-radius:16px;background:var(--soft);border:4px solid transparent;font-size:36px;font-weight:700}
+.box.on{border-color:var(--yel);background:light-dark(#fff8d6,#3d3a1e)}
+.box.ok{background:var(--ok);color:#fff}
+.box.no{border-color:var(--acc);animation:shake .4s}
+.box.told{background:#5b8def;color:#fff}
+#pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#pad button{background:var(--soft);border-radius:14px;min-height:56px;font-size:28px;font-weight:600}
+#pad .wide{grid-column:span 2;background:var(--acc);color:#fff;font-size:24px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts button{border-radius:99px;padding:12px 22px;min-height:52px;font-weight:600;font-size:20px}
+.hint{background:var(--soft)}
+.next{background:var(--ok);color:#fff}
+#msg{margin:0;font-size:22px;font-weight:500;min-height:1.4em}
+#tip{margin:0;background:light-dark(#fff8d6,#3d3a1e);border-radius:16px;padding:12px 14px;font-size:19px}
+[hidden]{display:none!important}
+.done{text-align:center;padding:40px 20px;grid-column:1/-1}
+.done h2{font-size:clamp(34px,6vw,52px);margin:0 0 8px;line-height:1.05}
+.done p{font-size:24px;margin:0 0 20px}
+.big{background:var(--acc);color:#fff;border-radius:99px;padding:14px 30px;font-size:24px;font-weight:600;min-height:56px}
+.conf{position:fixed;top:-20px;width:12px;height:16px;border-radius:3px;pointer-events:none;animation:fall 1.6s ease-in forwards;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+</style>
+<main>
+  <div class="board" id="board">
+    <section class="stage">
+      <span class="count" id="count"></span>
+      <svg id="pic" role="img" aria-label="A shape"></svg>
+      <div id="name" aria-live="polite"></div>
+    </section>
+    <section class="panel">
+      <p id="prompt"><button class="say" id="say" aria-label="Read the question">🔊</button><span id="ptext"></span></p>
+      <div id="bank"></div>
+      <div id="blanks"></div>
+      <div id="pad" hidden></div>
+      <p id="msg" aria-live="polite"></p>
+      <p id="tip" hidden></p>
+      <div class="acts">
+        <button class="hint" id="hintB">💡 Hint</button>
+        <button class="next" id="nextB" hidden>Next shape ➜</button>
+      </div>
+    </section>
+    <section class="done" id="done" hidden>
+      <h2>You did it! 🎉</h2>
+      <p id="doneTxt"></p>
+      <button class="big" id="again">Play again</button>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+const SH=[
+ {n:'rectangle',k:2,a:[4,4],v:'-64 -31 128 62',d:'<rect class="f" x="-58" y="-25" width="116" height="50"/>'},
+ {n:'square',k:2,a:[4,4],v:'-40 -40 80 80',d:'<rect class="f" x="-33" y="-33" width="66" height="66"/>'},
+ {n:'triangle',k:2,a:[3,3],v:'-40 -40 80 80',d:'<polygon class="f" points="-30,-34 -30,34 34,34"/>'},
+ {n:'circle',k:2,a:[0,0],v:'-40 -40 80 80',d:'<circle class="f" r="33"/>'},
+ {n:'rhombus',k:2,a:[4,4],v:'-58 -38 116 76',d:'<polygon class="f" points="-20,-32 52,-32 20,32 -52,32"/>'},
+ {n:'trapezoid',k:2,a:[4,4],v:'-66 -30 132 60',d:'<polygon class="f" points="-27,-22 44,-22 60,22 -60,22"/>'},
+ {n:'hexagon',k:2,a:[6,6],v:'-44 -40 88 80',d:'<polygon class="f" points="-37,0 -18.5,-32 18.5,-32 37,0 18.5,32 -18.5,32"/>'},
+ {n:'pentagon',k:2,a:[5,5],v:'-46 -44 92 88',d:'<polygon class="f" points="0,-38 38,-10 23.5,35 -23.5,35 -38,-10"/>'},
+ {n:'cube',k:3,a:[6,12,8],v:'-6 -6 112 95',d:'<rect x="0" y="16" width="67" height="67"/><polygon points="0,16 33,0 100,0 67,16"/><polyline points="67,83 100,67 100,0"/><polyline class="d" points="33,0 33,67 100,67"/><line class="d" x1="33" y1="67" x2="0" y2="83"/>'},
+ {n:'cylinder',k:3,a:[2,2,0],v:'-34 -48 68 96',d:'<ellipse cx="0" cy="-35" rx="22" ry="6"/><line x1="-22" y1="-35" x2="-22" y2="35"/><line x1="22" y1="-35" x2="22" y2="35"/><path d="M-22 35A22 6 0 0 0 22 35"/><path class="d" d="M-22 35A22 6 0 0 1 22 35"/>'},
+ {n:'rectangular prism',k:3,a:[6,12,8],v:'-6 -6 125 89',d:'<rect x="0" y="19" width="97" height="58"/><polygon points="0,19 16,0 113,0 97,19"/><polyline points="97,77 113,58 113,0"/><polyline class="d" points="16,0 16,58 113,58"/><line class="d" x1="16" y1="58" x2="0" y2="77"/>'},
+ {n:'sphere',k:3,a:[0,0,0],v:'-46 -46 92 92',d:'<circle r="39"/><path d="M-39 0A39 11 0 0 0 39 0"/><path class="d" d="M-39 0A39 11 0 0 1 39 0"/>'},
+ {n:'cone',k:3,a:[1,1,1],v:'-54 -86 108 110',d:'<path d="M-47 0L0 -80L47 0"/><path d="M-47 0A47 16 0 0 0 47 0"/><path class="d" d="M-47 0A47 16 0 0 1 47 0"/>'},
+ {n:'triangular prism',k:3,a:[5,9,6],v:'170 488 136 86',d:'<polygon points="177,566 204,519 231,566"/><polygon points="245,542 272,495 299,542"/><line x1="177" y1="566" x2="245" y2="542"/><line x1="204" y1="519" x2="272" y2="495"/><line x1="231" y1="566" x2="299" y2="542"/>'},
+ {n:'pyramid',k:3,a:[5,8,5],v:'318 444 116 142',d:'<polygon points="375,452 326,563 388,578 426,553"/><line x1="375" y1="452" x2="388" y2="578"/><polyline class="d" points="326,563 364,538 426,553"/><line class="d" x1="375" y1="452" x2="364" y2="538"/>'}
+];
+const BANK={2:['triangle','square','rectangle','circle','rhombus','trapezoid','hexagon','pentagon'],3:['cylinder','sphere','cone','pyramid','rectangular prism','cube','triangular prism']};
+const LAB={2:['sides','corners'],3:['faces','edges','vertices']};
+const TIP={sides:'Sides are the straight lines around the shape. Touch each one and count!',corners:'Corners are the pointy spots where two sides meet.',faces:'Faces are the flat parts of the shape. Don\'t forget the ones hiding in the back (the dashed lines)!',edges:'Edges are the lines where two faces meet.',vertices:'Vertices are the pointy corners where edges come together.'};
+const $=i=>document.getElementById(i);
+let S,sound=true;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function newGame(mode){
+  const ids=SH.map((s,i)=>i).filter(i=>mode==='all'||SH[i].k==mode);
+  S={mode,order:shuffle(ids),i:0,stars:0,step:'name',vals:[],act:0,tries:0,fin:false};render();ask();
+}
+const PREF=[/ava.*(premium|enhanced)/i,/samantha.*(premium|enhanced)/i,/(zoe|allison|susan|nicky|serena|karen).*(premium|enhanced)/i,/(aria|jenny|michelle|ana|emma).*(natural|online)/i,/google us english/i,/^ava\b/i,/^samantha/i,/(allison|susan|zoe|karen|moira|tessa|serena)/i,/(zira|female)/i];
+let voices=[],voice=null,vPick='';
+try{vPick=localStorage.getItem('shapeVoice')||''}catch(e){}
+function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){voices=[]}
+  if(!voices.length)return;
+  voice=voices.find(v=>v.name===vPick)||null;
+  if(!voice)for(const r of PREF){voice=voices.find(v=>r.test(v.name)&&/en[-_]?(us|gb|au)?/i.test(v.lang));if(voice)break}
+  voice=voice||voices[0];
+  const sel=$('voice');sel.innerHTML=voices.map((v,i)=>`<option value="${i}">${v.name.replace(/[<>&"]/g,'')}</option>`).join('');sel.value=voices.indexOf(voice);sel.hidden=false}
+try{loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
+$('voice').addEventListener('change',e=>{voice=voices[+e.target.value];try{localStorage.setItem('shapeVoice',voice.name)}catch(x){}say('Hi! I will read the shapes to you.')});
+function say(t){if(!sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice){u.voice=voice;u.lang=voice.lang}u.rate=.92;u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+let ac;function beep(ok){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);const t=ac.currentTime;
+  if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+.1)}else{o.frequency.setValueAtTime(220,t)}
+  g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}catch(e){}}
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=['#ffd23f','#ff6b35','#1fae63','#5b8def','#e84393'];
+  for(let i=0;i<36;i++){const e=document.createElement('span');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=c[i%5];e.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}}
+const cur=()=>SH[S.order[S.i]];
+function qText(){const s=cur();return S.step==='name'?'What shape is this?':'How many '+LAB[s.k].join(', ').replace(/, ([^,]*)$/,' and $1')+'?'}
+function ask(){say(qText())}
+function render(){
+  for(const b of document.querySelectorAll('.modes [data-m]'))b.setAttribute('aria-pressed',b.dataset.m==S.mode);
+  $('starN').textContent=S.stars;$('totN').textContent=S.order.length;
+  const fin=S.fin;$('done').hidden=!fin;
+  for(const el of document.querySelectorAll('.stage,.panel'))el.hidden=fin;
+  if(fin){$('doneTxt').textContent=`You earned ${S.stars} out of ${S.order.length} stars!`;return}
+  const s=cur();
+  $('count').textContent=`Shape ${S.i+1} of ${S.order.length}`;
+  $('pic').setAttribute('viewBox',s.v);$('pic').innerHTML=s.d;
+  $('pic').setAttribute('aria-label',S.step==='name'?'A mystery shape':'A '+s.n);
+  $('name').textContent=S.step==='name'?'':s.n;
+  $('ptext').textContent=qText();
+  $('tip').hidden=true;$('msg').textContent='';
+  $('bank').hidden=S.step!=='name';$('blanks').hidden=S.step==='name';$('pad').hidden=S.step!=='count';
+  $('nextB').hidden=S.step!=='done';$('hintB').hidden=S.step==='done';
+  if(S.step==='name'){
+    $('bank').innerHTML=BANK[s.k].map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join('');
+  }else{
+    $('blanks').innerHTML=LAB[s.k].map((l,j)=>`<div class="row"><button class="box" id="b${j}" data-j="${j}" aria-label="${l}">${S.vals[j]??''}</button>${l}</div>`).join('');
+    $('pad').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-n="${n}">${n}</button>`).join('')+'<button data-n="del" aria-label="Erase">⌫</button><button class="wide" data-n="go" style="grid-column:span 4">Check ✓</button>';
+    marks();
+  }
+  if(S.step==='done'){$('msg').textContent=S.msg||'';}
+}
+function marks(){const s=cur();LAB[s.k].forEach((l,j)=>{const b=$('b'+j);b.className='box';
+  if(S.step==='done')b.classList.add(S.told?.includes(j)?'told':'ok');
+  else if(S.good?.includes(j))b.classList.add('ok');
+  else if(j===S.act)b.classList.add('on')})}
+$('bank').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const s=cur();
+  say(b.dataset.w);
+  if(b.dataset.w===s.n){b.classList.add('ok');beep(1);setTimeout(()=>{say('Yes! It\'s a '+s.n+'. '+'How many '+LAB[s.k].join(' and ')+'?');S.step='count';S.vals=[];S.good=[];S.act=0;S.tries=0;render();snap()},700)}
+  else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');beep(0);$('msg').textContent='Not that one. Try again!'}});
+$('blanks').addEventListener('click',e=>{const b=e.target.closest('.box');if(!b||S.step!=='count')return;const j=+b.dataset.j;if(S.good.includes(j))return;S.act=j;marks();say(LAB[cur().k][j])});
+function key(n){if(S.step!=='count')return;const s=cur(),L=LAB[s.k].length;
+  if(n==='go')return check();
+  if(S.good.includes(S.act))return;
+  let v=String(S.vals[S.act]??'');
+  if(n==='del')v=v.slice(0,-1);else if(v.length<2)v=v==='0'?String(n):v+n;
+  S.vals[S.act]=v===''?undefined:v;$('b'+S.act).textContent=v;
+  snap()}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)key(b.dataset.n)});
+addEventListener('keydown',e=>{if(/^\d$/.test(e.key))key(+e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter'&&S.step==='count'){e.preventDefault();key('go')}});
+function check(){const s=cur(),L=LAB[s.k];
+  if(L.some((l,j)=>S.vals[j]===undefined||S.vals[j]==='')){const j=L.findIndex((l,j)=>S.vals[j]===undefined||S.vals[j]==='');S.act=j;marks();$('msg').textContent='Fill in every box first!';say('Fill in every box first');return}
+  const bad=L.map((l,j)=>j).filter(j=>+S.vals[j]!==s.a[j]);
+  S.good=L.map((l,j)=>j).filter(j=>!bad.includes(j));
+  if(!bad.length){S.stars++;S.step='done';S.told=[];S.msg=['Super job! ⭐','You got it! ⭐','Shape star! ⭐','Amazing counting! ⭐'][Math.random()*4|0];beep(1);confetti();say('You got it! '+L.map((l,j)=>s.a[j]+' '+l).join(', '));render();snap();return}
+  S.tries++;beep(0);
+  if(S.tries>=2){S.step='done';S.told=bad;bad.forEach(j=>S.vals[j]=String(s.a[j]));
+    S.msg='Good try! The blue boxes show the answer. Let\'s count them together.';
+    say('Good try! A '+s.n+' has '+L.map((l,j)=>s.a[j]+' '+l).join(', '));render();snap();return}
+  bad.forEach(j=>{S.vals[j]=undefined;const b=$('b'+j);b.textContent='';});S.act=bad[0];marks();
+  bad.forEach(j=>{const b=$('b'+j);b.classList.add('no')});
+  $('msg').textContent=`Almost! Count the ${bad.map(j=>L[j]).join(' and ')} again.`;say($('msg').textContent);snap()}
+$('nextB').addEventListener('click',()=>{S.i++;if(S.i>=S.order.length){S.fin=true;confetti();say('You did it! You earned '+S.stars+' stars!')}else{S.step='name';S.vals=[];S.good=[];S.told=[];S.msg=''}render();if(!S.fin)ask();snap()});
+$('hintB').addEventListener('click',()=>{const s=cur();let t;
+  if(S.step==='name')t=s.k===2?'Count the sides! 3 sides is a triangle, 5 is a pentagon, 6 is a hexagon. A square has 4 sides that are all the same.':'Is it round or flat? Does it roll? Look at the shape of the bottom.';
+  else t=TIP[LAB[s.k][S.act]]+(s.n==='cone'||s.n==='cylinder'||s.n==='sphere'?' Round shapes are tricky: the flat circles count as faces.':'');
+  $('tip').textContent='💡 '+t;$('tip').hidden=false;say(t)});
+$('say').addEventListener('click',ask);
+$('again').addEventListener('click',()=>newGame(S.mode));
+for(const b of document.querySelectorAll('.modes [data-m]'))b.addEventListener('click',()=>newGame(b.dataset.m));
+$('snd').addEventListener('click',()=>{sound=!sound;$('snd').textContent='🔊 Read aloud: '+(sound?'on':'off');$('snd').setAttribute('aria-pressed',sound);if(!sound)try{speechSynthesis.cancel()}catch(e){}});
+function snap(){}
+window.claude?.hot?.snapshot(()=>S);
+const start=d=>{if(d&&d.order){S=d;render()}else newGame('2')};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
