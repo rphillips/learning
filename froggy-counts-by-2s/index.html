@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Froggy counts by 2s</title>
+<meta name="claude:search" content="A skip counting math game for first graders. A cartoon frog hops lily pads from 2 to 20, fixes number trains from 2 to 30, and lights up a tower from 2 to 100. Tap numbers in order, hear them read aloud, get hints and earn stars. Also known as counting by twos practice.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#12303a;--sun:#ffd23f;--pink:#ff5d73}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:#fff;font:600 18px/1.35 "Baloo 2","Trebuchet MS",sans-serif;background:#0d7480;overflow-x:clip;transition:background .4s;-webkit-user-select:none;user-select:none}
+body[data-g="30"]{background:#2d78c4}body[data-g="100"]{background:#35295f}
+button{font:inherit;color:var(--ink);border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+main{max-width:720px;margin:auto;padding:14px 16px 28px}
+.no{animation:no .35s}.glow{animation:glow .8s infinite alternate}
+@keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes glow{to{box-shadow:0 0 0 7px var(--sun)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.glow{box-shadow:0 0 0 7px var(--sun)}}
+</style>
+</head>
+<body data-g="20">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="frog" viewBox="0 0 100 90">
+<ellipse cx="18" cy="70" rx="17" ry="15" fill="#4f9e2c"/><ellipse cx="82" cy="70" rx="17" ry="15" fill="#4f9e2c"/>
+<ellipse cx="50" cy="56" rx="37" ry="31" fill="#7ed348"/><ellipse cx="50" cy="68" rx="24" ry="17" fill="#d9f5a5"/>
+<circle cx="29" cy="24" r="16" fill="#7ed348"/><circle cx="71" cy="24" r="16" fill="#7ed348"/>
+<circle cx="29" cy="23" r="11" fill="#fff"/><circle cx="71" cy="23" r="11" fill="#fff"/>
+<circle cx="31" cy="24" r="6" fill="#12303a"/><circle cx="69" cy="24" r="6" fill="#12303a"/><circle cx="33" cy="22" r="2" fill="#fff"/><circle cx="71" cy="22" r="2" fill="#fff"/>
+<path d="M33 48q17 15 34 0" fill="none" stroke="#12303a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="22" cy="48" r="5" fill="#ff8f9d"/><circle cx="78" cy="48" r="5" fill="#ff8f9d"/>
+<ellipse cx="30" cy="85" rx="13" ry="5" fill="#4f9e2c"/><ellipse cx="70" cy="85" rx="13" ry="5" fill="#4f9e2c"/></symbol></svg>
+<main>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(27px,7.4vw,42px);line-height:1.05;margin:0;font-weight:800}
+#snd{background:#fff;border-radius:22px;min-height:44px;padding:0 16px;font-size:16px;flex:none}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+nav button{min-height:56px;border-radius:16px;background:#ffffff2e;color:#fff;font-size:20px;font-weight:800;line-height:1.1}
+nav button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+nav svg{width:20px;height:20px;vertical-align:-3px;margin-left:5px}
+#say{min-height:58px;margin:0 0 10px;padding:10px 16px;border-radius:16px;background:#fff;color:var(--ink);font-size:21px;line-height:1.25;display:flex;align-items:center}
+</style>
+<header><h1>Froggy counts by 2s</h1><button id="snd" aria-pressed="true">Sound on</button></header>
+<nav id="nav" aria-label="Choose a game"></nav>
+<p id="say" aria-live="polite"></p>
+<style>
+#stage{position:relative}
+.trail{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-bottom:8px}
+.trail b{height:34px;border-radius:9px;background:#0003;display:grid;place-items:center;font-size:18px}
+.trail b.on{background:var(--sun);color:var(--ink)}
+.pond{position:relative;height:clamp(430px,112vw,540px);border-radius:28px;background:radial-gradient(ellipse at 30% 20%,#4cc9c4,#1a9ba3 70%);overflow:hidden}
+.pond i{position:absolute;height:5px;border-radius:5px;background:#ffffff40}
+.pad{position:absolute;width:clamp(78px,24vw,124px);height:clamp(64px,18vw,84px);transform:translate(-50%,-50%);padding:0;background:none}
+.pad span{display:grid;place-items:center;height:100%;border-radius:50%;background:#8fd14f;box-shadow:inset 0 -7px 0 #5fa632,0 6px 0 #0b6f7966;font-size:34px;font-weight:800}
+.pad.on span{background:#ffc2d4;box-shadow:inset 0 -7px 0 #f08cab,0 6px 0 #0b6f7966}
+.log{position:absolute;width:88px;height:36px;border-radius:18px;transform:translate(-50%,-50%);background:#a86a3d;box-shadow:inset 0 -8px 0 #824c28}
+#hopper{position:absolute;width:62px;height:56px;margin:-74px 0 0 -31px;transition:left .45s ease-in-out,top .45s ease-in-out;pointer-events:none;z-index:2}
+#hopper svg{width:100%;height:100%;display:block}
+.yard{border-radius:28px;padding:18px 10px 16px;background:linear-gradient(#a5defa,#d8f3ff 62%,#7cc653 62%);color:var(--ink)}
+.train{display:grid;grid-template-columns:1.15fr repeat(5,minmax(0,1fr));gap:4px;align-items:end;margin-bottom:18px;padding-bottom:12px;border-bottom:6px dashed #6d4a35}
+.car,.eng{height:clamp(50px,13vw,72px);border-radius:10px;display:grid;place-items:center;position:relative;font-size:clamp(23px,6.6vw,34px);font-weight:800;background:#ffd23f}
+.train:nth-child(2) .car{background:#ff9f5a}.train:nth-child(3) .car{background:#ffa9bd}
+.car::before,.car::after{content:"";position:absolute;bottom:-9px;width:14px;height:14px;border-radius:50%;background:#12303a;left:12%}.car::after{left:auto;right:12%}
+.train .car.gap{background:#ffffffb0;border:3px dashed #12303a88}.train .car.now{background:#fff;border:4px solid #e0304c}
+.eng svg{width:100%;height:100%}.eng{background:none}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:4px 4px 0}
+.pick button{height:72px;border-radius:18px;background:#fff;font-size:34px;font-weight:800;box-shadow:0 6px 0 #2f6b22}
+.city{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;border-radius:28px;padding:16px 14px;background:radial-gradient(circle at 82% 9%,#fff3c4 0 24px,transparent 25px),linear-gradient(#1c1640,#6b3f86)}
+.tower{display:flex;flex-direction:column-reverse;gap:4px;padding:8px;background:#110d2b;border-radius:12px 12px 0 0;align-self:end}
+.tower b{height:33px;border-radius:6px;background:#43386f;color:#d5cdf5;display:grid;place-items:center;font-size:18px}
+.tower b.on{background:var(--sun);color:var(--ink)}.tower b.now{outline:3px solid #fff}
+.floor{align-self:end}.floor svg{width:92px;height:82px;display:block;margin:0 auto -4px}
+.win{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:9px;padding:12px;border-radius:18px;background:#110d2b}
+.win button{height:62px;border-radius:12px;background:#a79bdc;font-size:29px;font-weight:800}
+.win button.on{background:var(--sun);box-shadow:0 0 18px #ffd23f99}
+#done{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;border-radius:28px;background:#12303aeb;padding:20px;overflow:hidden}
+#done[hidden]{display:none}#done>svg{width:130px;height:117px}#done h2{font-size:34px;line-height:1.1;margin:0}
+#done button{min-height:60px;min-width:210px;border-radius:18px;background:var(--sun);font-size:23px;font-weight:800}#done button+button{background:#fff}
+#done i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.6s linear infinite}
+@keyframes fall{to{transform:translateY(680px) rotate(500deg)}}
+</style>
+<div id="stage"><div id="play"></div><div id="done" hidden></div></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),play=$('play'),done=$('done');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const twos=m=>Array.from({length:m/2},(_,i)=>i*2+2),frog='<svg aria-hidden="true"><use href="#frog"/></svg>';
+const star='<svg viewBox="0 0 24 24" aria-label="done"><path d="M12 1l3.3 7 7.7.9-5.700 5.300 1.500 7.600L12 18l-6.800 3.800 1.500-7.600L1 8.900 8.700 8z" fill="#ff5d73"/></svg>';
+const spots=[[17,20],[50,17],[83,21],[18,43],[51,41],[82,45],[17,66],[49,65],[83,68],[50,89],[83,91]],home=[17,93];
+const total={20:10,30:8,100:50};
+let S,lock=false,timer,sound=true,ac,stars={};
+try{stars=JSON.parse(localStorage.getItem('by2-stars'))||{}}catch(e){}
+
+const goal=()=>S.g==30?S.gaps[S.i]:S.i*2+2;
+function talk(t){if(!sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function beep(notes){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();notes.forEach((f,k)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+k*.1;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.13,t);v.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.24)})}catch(e){}}
+function msg(t,aloud){$('say').textContent=t;if(aloud)talk(t)}
+function nav(){$('nav').innerHTML=[20,30,100].map(g=>`<button data-go="${g}" aria-pressed="${S.g==g}">2 to ${g}${stars[g]?star:''}</button>`).join('')}
+function choices(){const t=goal();return mix([t,...mix([t-1,t+1,t+2,t-2,t+10].filter(x=>x>0)).slice(0,3)])}
+function intro(){return S.g==20?'Hop by 2s! Find 2 first.':S.g==30?'Fix the trains! What number is missing?':'Light the tower! Tap 2 first, then count by 2s.'}
+
+function start(g){
+  clearTimeout(timer);lock=false;
+  S={g:+g,i:0,miss:0,order:mix(twos(20)),gaps:mix(twos(30).slice(1)).slice(0,8).sort((a,b)=>a-b)};
+  if(g==30)S.opts=choices();
+  build();msg(intro(),true);
+}
+function build(){
+  document.body.dataset.g=S.g;nav();done.hidden=true;
+  if(S.g==20)play.innerHTML='<div class="trail">'+twos(20).map(()=>'<b></b>').join('')+'</div><div class="pond"><i style="left:30%;top:30%;width:60px"></i><i style="left:62%;top:55%;width:44px"></i><i style="left:26%;top:80%;width:50px"></i><i style="left:62%;top:6%;width:36px"></i>'+
+    `<div class="log" style="left:${home[0]}%;top:${home[1]}%"></div>`+S.order.map((v,k)=>`<button class="pad" data-v="${v}" style="left:${spots[k][0]}%;top:${spots[k][1]}%"><span>${v}</span></button>`).join('')+`<div id="hopper">${frog}</div></div>`;
+  draw();
+  if(S.i>=total[S.g])finish(false);
+}
+function draw(){
+  const t=goal(),help=S.miss>1;
+  if(S.g==20){
+    play.querySelectorAll('.trail b').forEach((b,k)=>{b.className=k<S.i?'on':'';b.textContent=k<S.i?k*2+2:''});
+    play.querySelectorAll('.pad').forEach(b=>{b.classList.toggle('on',b.dataset.v<=S.i*2);b.firstChild.className=help&&b.dataset.v==t?'glow':''});
+    const p=S.i?spots[S.order.indexOf(S.i*2)]:home;$('hopper').style.left=p[0]+'%';$('hopper').style.top=p[1]+'%';
+  }else if(S.g==30){
+    play.innerHTML='<div class="yard">'+[0,1,2].map(r=>'<div class="train"><div class="eng"><svg viewBox="0 0 70 60" aria-hidden="true"><path d="M8 4h28v20h24q6 0 6 8v18H8z" fill="#e0304c"/><rect x="14" y="10" width="16" height="14" rx="3" fill="#d8f3ff"/><rect x="48" y="8" width="10" height="17" fill="#12303a"/><circle cx="20" cy="51" r="9" fill="#12303a"/><circle cx="52" cy="51" r="9" fill="#12303a"/></svg></div>'+
+      [1,2,3,4,5].map(c=>{const v=r*10+c*2,k=S.gaps.indexOf(v),hid=k>=S.i;return `<div class="car${hid?' gap':''}${k==S.i?' now':''}">${hid?(k==S.i?'?':''):v}</div>`}).join('')+'</div>').join('')+
+      '<div class="pick">'+(S.i<total[30]?S.opts:[]).map(v=>`<button data-v="${v}" class="${help&&v==t?'glow':''}">${v}</button>`).join('')+'</div></div>';
+  }else{
+    const f=Math.min(9,Math.floor((lock?S.i-1:S.i)/5)),nums=Array.from({length:10},(_,k)=>f*10+k+1);
+    if(S.f!==f||!S.wins){S.f=f;S.wins=f>4?mix(nums):nums}
+    play.innerHTML='<div class="city"><div class="tower" aria-label="Floors finished">'+Array.from({length:10},(_,k)=>`<b class="${S.i>=(k+1)*5?'on':''}${k==f?' now':''}">${k*10+10}</b>`).join('')+`</div><div class="floor">${frog}<div class="win">`+
+      S.wins.map(v=>`<button data-v="${v}" class="${v%2==0&&v<=S.i*2?'on':''}${help&&v==t?' glow':''}">${v}</button>`).join('')+'</div></div></div>';
+  }
+}
+function tap(b){
+  const v=+b.dataset.v,t=goal();if(lock||S.i>=total[S.g])return;
+  if(S.g!=30&&v%2==0&&v<=S.i*2)return;
+  if(v!==t){
+    S.miss++;beep([190]);const from=t-2;
+    if(S.miss>1){draw();msg(from?`${from}, then ${from+1}, then ${t}. Tap ${t}!`:`Start with 2. Tap 2!`,true)}
+    else msg(from?`Not yet! Start at ${from}. Count 2 more.`:'Not yet! Counting by 2s starts with 2.',true);
+    const w=play.querySelector(`button[data-v="${v}"]`),x=w.querySelector('span')||w;x.classList.remove('no');void x.offsetWidth;x.classList.add('no');return;
+  }
+  const had=document.activeElement===b;
+  S.i++;S.miss=0;beep([523,784]);
+  const end=S.i>=total[S.g],floorUp=S.g==100&&S.i%5==0&&!end;
+  if(S.g==30&&!end)S.opts=choices();
+  if(floorUp)lock=true;
+  draw();
+  if(S.g==20&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('hopper').firstChild.animate([{transform:'none'},{transform:'translateY(-42px) scale(1.12)'},{transform:'none'}],450);
+  if(had&&S.g!=20)(play.querySelector(`button[data-v="${v}"]`)||play.querySelector('button'))?.focus({preventScroll:true});
+  if(end){msg(v+'!',true);lock=true;timer=setTimeout(()=>{lock=false;finish(true)},900);return}
+  if(floorUp){msg(`${v}! That floor is all lit up!`,true);timer=setTimeout(()=>{lock=false;draw();msg(S.i==25?'Halfway! Now the windows are mixed up. What comes after 50?':`Next floor! What comes after ${v}?`,true)},1700);return}
+  msg(S.g==30?`Yes, ${v}! What goes in the next empty car?`:`${v}! What comes next?`);talk(String(v));
+}
+function finish(fresh){
+  stars[S.g]=1;try{localStorage.setItem('by2-stars',JSON.stringify(stars))}catch(e){}
+  nav();const next={20:30,30:100}[S.g],col=['#ffd23f','#ff5d73','#7ed348','#5cc8ff','#fff'];
+  done.innerHTML=Array.from({length:22},(_,k)=>`<i style="left:${(k*37)%100}%;background:${col[k%5]};animation-delay:-${(k*.43%2.6).toFixed(2)}s"></i>`).join('')+frog+`<h2>You did it!<br>You counted to ${S.g}!</h2>`+(next?`<button data-go="${next}">Next: 2 to ${next}</button>`:'')+`<button data-go="${S.g}">Play again</button>`;
+  done.hidden=false;done.querySelector('button').focus({preventScroll:true});
+  if(fresh){beep([523,659,784,1047]);msg(`You counted by 2s all the way to ${S.g}!`,true)}
+}
+$('nav').onclick=done.onclick=e=>{const b=e.target.closest('[data-go]');if(b)start(b.dataset.go)};
+play.onclick=e=>{const b=e.target.closest('[data-v]');if(b)tap(b)};
+$('snd').onclick=e=>{sound=!sound;e.currentTarget.textContent=sound?'Sound on':'Sound off';e.currentTarget.setAttribute('aria-pressed',sound);if(!sound)try{speechSynthesis.cancel()}catch(x){}else talk($('say').textContent)};
+const boot=d=>{if(d&&d.S&&total[d.S.g]){S=d.S;build();msg(intro())}else start(20)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
